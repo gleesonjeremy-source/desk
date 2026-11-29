@@ -815,7 +815,10 @@ function ideasPanel(d){
     var px=(c.cost!=null?' <span class="muted">$'+Math.round(Math.abs(c.cost)).toLocaleString('en-US')+(c.rr!=null?' · 1:'+Number(c.rr).toFixed(1):'')+'</span>':'');
     var warn=((c.flags||[]).length?' <span style="color:#f0883e">⚠️</span>':'')+(c.live==='spent'?' <span class="pill hi">spent</span>':'');
     var line='<summary style="cursor:pointer;list-style:none">'+nm(c,'<span class="tk">'+(i+1)+'. '+esc(c.ticker)+'</span> '+esc(c.structure||c.strategy||''))+' '+bd+g+px+warn+' <span class="muted">▾</span>'+
-      '<span class="why">'+facts.join(' · ')+'</span></summary>';
+      '<span class="why">'+facts.join(' · ')+'</span>'+
+      /* 🧩 11-29 WHAT IT MOVES WITH (⚖️ Jeremy: "we just need to know what to trade and when to trade it") — the ticker's group ·
+         how it behaves when tech sells off · whether this idea's side fits that. A label: it orders and hides nothing. */
+      (c.drag_words?'<span class="why"'+(String(c.drag_words).indexOf('fights it')>=0?' style="color:#f0883e"':'')+'>'+esc(c.drag_words)+'</span>':'')+'</summary>';
     return '<div class="item"><details class="idea">'+line+'<div style="margin-top:6px">'+nm(c,'<span class="tk">'+esc(c.ticker)+'</span> — '+esc(c.strategy)+(c.structure?' · '+esc(c.structure):''))+nd+livePill(c)+passPill(c)+'</div>'+
       /* 🎯 11-21 THE PLAN LINE (⚖️ Jeremy: "the risk is a dollar amount and where the stop is around and where the target is and how much i make if we get there and by when") — the first thing inside the opened card */
       (c.plan_text?'<span class="why" style="color:#c9d1d9">🎯 <b>PLAN</b> '+esc(c.plan_text)+'</span>':'')+
