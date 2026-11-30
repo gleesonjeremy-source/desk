@@ -802,7 +802,12 @@ function ideasPanel(d){
     var pass=!cut||String(d.asof||'')>=cut;
     return '<div class="item"><div><span class="tk">'+esc(c.ticker)+'</span> — '+esc(c.strategy)+(c.dir?' '+esc(c.dir):'')+g+'<span class="pill">'+esc(c.book||'paper')+'</span>'+(c.version?'<span class="pill">'+esc(c.version)+'</span>':'')+bowPill(c)+'</div>'+
       '<span class="why">🏇 '+esc(c.why||'')+(c.sim_fill!=null?' · 🏦 sim filled '+esc(String(c.sim_fill)):'')+'</span>'+
+      /* 📅 11-30 (⚖️ Jeremy 'look at LOW calendar and RCL'): the ride card shows the version's PF, the plan,
+         the Greeks and the R:R like a board card — priced at today's value, the same builder */
+      (c.pf_words?'<span class="why">'+esc(c.pf_words)+'</span>':'')+
+      (c.plan_text?'<span class="why" style="color:#c9d1d9">🎯 <b>PLAN</b> '+esc(c.plan_text)+'</span>':'')+
       '<div style="margin:3px 0">'+contractLine(c)+(c.cost!=null?' <span class="muted">≈ $'+Math.abs(c.cost)+' now</span>':'')+'</div>'+
+      ((c.greeks_text||c.rr_text)?'<span class="why" style="color:#c9d1d9">'+[c.greeks_text?'🧮 '+esc(c.greeks_text):'',c.rr_text?'⚖️ '+esc(c.rr_text):''].filter(Boolean).join(' · ')+'</span>':'')+
       (c.ticket&&pass?tbtnRaw(c.ticket,'📋 COPY RIDE · '+asofLabel(String(d.asof||'').slice(0,16))):'')+'</div>';
   }
   function bCard(c,i){
@@ -818,7 +823,8 @@ function ideasPanel(d){
        fold, so 📋 COPY TICKET and 🖐️ SIM IT work exactly as they did. No script, no ids. */
     var ms=c.margin_stamp==='ok'?'💳 does not break margin rule':(c.margin_stamp==='breaks'?'<span style="color:#f0883e">💳 breaks margin rule</span>':'💳 margin not checked yet');
     var facts=[ms].concat(c.book_words?[esc(c.book_words)]:[]).concat(c.pf_words?[esc(c.pf_words)]:[]).concat(c.wx_words?[esc(c.wx_words)]:[]);   /* 🌦️ 11-25 the version in a market like today's — counts, a label */
-    var px=(c.cost!=null?' <span class="muted">$'+Math.round(Math.abs(c.cost)).toLocaleString('en-US')+(c.rr!=null?' · 1:'+Number(c.rr).toFixed(1):'')+'</span>':'');
+    var rrh=c.rr!=null?c.rr:c.rr_show;   /* 📅 11-30 a calendar's 1:x (no max gain → its own +50% exit) */
+    var px=(c.cost!=null?' <span class="muted">$'+Math.round(Math.abs(c.cost)).toLocaleString('en-US')+(rrh!=null?' · 1:'+Number(rrh).toFixed(1):'')+'</span>':'');
     var warn=((c.flags||[]).length?' <span style="color:#f0883e">⚠️</span>':'')+(c.live==='spent'?' <span class="pill hi">spent</span>':'');
     var line='<summary style="cursor:pointer;list-style:none">'+nm(c,'<span class="tk">'+(i+1)+'. '+esc(c.ticker)+'</span> '+esc(c.structure||c.strategy||''))+' '+bd+g+px+warn+' <span class="muted">▾</span>'+
       '<span class="why">'+facts.join(' · ')+'</span>'+
