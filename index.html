@@ -77,8 +77,9 @@ footer{color:#6e7681;font-size:11px;margin:16px 0 8px;text-align:center}
 morning hour. Everything here is read-only and machine-written; nothing is ever
 hand-edited. Depth lives in Obsidian; real dollars live in the
 <a href="https://gleesonjeremy-source.github.io/option-tracker/">tracker</a>.</p>
-<p><b>Top line</b> — the one progress number (sim reps toward 20 on your focus
-strategies) and one machine light. Money lives in the 💰 tracker: account value, growth,
+<p><b>Top line</b> — the one progress number and one machine light. Each focus lane shows its
+lead version's count across every book with each trade counted once (your own takes, practice
+fills, then paper), the word for that record, and the practice count toward 20 beside it. Money lives in the 💰 tracker: account value, growth,
 closed P&amp;L. TradeStation is the truth for live P&amp;L, so this page carries none.</p>
 <p><b>💼 YOUR POSITIONS</b> — what TradeStation can't tell you: the one-word call on each
 position (ROLL · HOLD · BUY BACK · LET GO · HARVEST · CUT · NO CALL), how long you've held it,
@@ -201,8 +202,13 @@ function topLine(d){
     bits.push('🎯 '+pg.rows.map(function(r){
       /* 🎯 11-25 never a count alone (⚖️ quality reps): the lead version's record in one word — paying · near the bar · losing · too few to say */
       var qw=r.lead_word?' <span'+(r.lead_word==='losing'?' style="color:#f0883e"':(r.lead_word==='paying'?' class="ok"':' class="muted"'))+'>'+esc(r.lead_word)+'</span>':'';
+      /* 🧮 11-30 ONE COUNT (⚖️ Jeremy 11-14 "practice fills, paper at mid and my own take count towards versions"): the lane's word comes from every book, each trade once; the practice count rides beside it, named */
+      if(r.one_n){
+        var ow=' <span'+(r.one_word==='losing'?' style="color:#f0883e"':(r.one_word==='paying'?' class="ok"':' class="muted"'))+'>'+esc(r.one_word||'')+'</span>';
+        return esc(r.icon||'')+' '+esc(r.label||r.strategy)+' <b>'+r.one_n+'</b> trades'+ow+' <span class="muted">· practice '+(r.lead_reps||0)+'/'+(pg.target||20)+'</span>'+(r.closed_wk?' <span class="ok">+'+r.closed_wk+'</span>':'');
+      }
       return esc(r.icon||'')+' '+esc(r.label||r.strategy)+' <b>'+(r.lead_reps||0)+'/'+(pg.target||20)+'</b>'+qw+(r.closed_wk?' <span class="ok">+'+r.closed_wk+'</span>':'');
-    }).join(' · ')+' <span class="muted">sim reps</span>');
+    }).join(' · ')+' <span class="muted">'+(pg.rows.some(function(r){return r.one_n})?'all books, each trade once':'sim reps')+'</span>');
   }
   var mini=(d.schedule||{}).mini||[],red=mini.filter(function(j){return !j.ok}).length;
   var mm=(d.machine&&d.machine.alarm_n)||0;
