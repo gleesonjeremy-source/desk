@@ -831,7 +831,10 @@ function ideasPanel(d){
       /* 🧩 11-29 WHAT IT MOVES WITH (⚖️ Jeremy: "we just need to know what to trade and when to trade it") — the ticker's group ·
          how it behaves when tech sells off · whether this idea's side fits that. A label: it orders and hides nothing.
          The one switch he ruled on it (Mon 11-30) is the 🧩 RESTING fold under the board, never this line. */
-      (c.drag_words?'<span class="why"'+(String(c.drag_words).indexOf('fights it')>=0?' style="color:#f0883e"':'')+'>'+esc(c.drag_words)+'</span>':'')+'</summary>';
+      (c.drag_words?'<span class="why"'+(String(c.drag_words).indexOf('fights it')>=0?' style="color:#f0883e"':'')+'>'+esc(c.drag_words)+'</span>':'')+
+      /* 🏷️🌧️ 12-13 THE WEAK-MARKET LABEL (⚖️ Jeremy 11-20: 'Label what your indicators back') — in a weak market, on his 68 names,
+         his own MACD or stoch fired this idea's way at the last close, with the 11-07 test's number. A label: it orders and hides nothing. */
+      (c.backs_words?'<span class="why" style="color:#58a6ff">'+esc(c.backs_words)+'</span>':'')+'</summary>';
     return '<div class="item"><details class="idea">'+line+'<div style="margin-top:6px">'+nm(c,'<span class="tk">'+esc(c.ticker)+'</span> — '+esc(c.strategy)+(c.structure?' · '+esc(c.structure):''))+nd+livePill(c)+passPill(c)+'</div>'+
       /* 🎯 11-21 THE PLAN LINE (⚖️ Jeremy: "the risk is a dollar amount and where the stop is around and where the target is and how much i make if we get there and by when") — the first thing inside the opened card */
       (c.plan_text?'<span class="why" style="color:#c9d1d9">🎯 <b>PLAN</b> '+esc(c.plan_text)+'</span>':'')+
