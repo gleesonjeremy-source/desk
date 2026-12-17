@@ -834,6 +834,9 @@ function ideasPanel(d){
          how it behaves when tech sells off · whether this idea's side fits that. A label: it orders and hides nothing.
          The one switch he ruled on it (Mon 11-30) is the 🧩 RESTING fold under the board, never this line. */
       (c.drag_words?'<span class="why"'+(String(c.drag_words).indexOf('fights it')>=0?' style="color:#f0883e"':'')+'>'+esc(c.drag_words)+'</span>':'')+
+      /* 12-16 BETA (⚖️ Jeremy: "not all tickers do the same thing" · 'show it only and see if it has an edge') — how far the ticker has
+         moved when SPY moved 1%. A label, unproven: it orders and hides nothing, and says nothing about good or bad. */
+      (c.beta_words?'<span class="why">'+esc(c.beta_words)+'</span>':'')+
       /* 🏷️🌧️ 12-13 THE WEAK-MARKET LABEL (⚖️ Jeremy 11-20: 'Label what your indicators back') — in a weak market, on his 68 names,
          his own MACD or stoch fired this idea's way at the last close, with the 11-07 test's number. A label: it orders and hides nothing. */
       (c.backs_words?'<span class="why" style="color:#58a6ff">'+esc(c.backs_words)+'</span>':'')+'</summary>';
