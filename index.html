@@ -812,7 +812,7 @@ function ideasPanel(d){
       ((c.greeks_text||c.rr_text)?'<span class="why" style="color:#c9d1d9">'+[c.greeks_text?'🧮 '+esc(c.greeks_text):'',c.rr_text?'⚖️ '+esc(c.rr_text):''].filter(Boolean).join(' · ')+'</span>':'')+
       (c.ticket&&pass?tbtnRaw(c.ticket,'📋 COPY RIDE · '+asofLabel(String(d.asof||'').slice(0,16))):'')+'</div>';
   }
-  function bCard(c,i){
+  function bCard(c,i,q){     /* q==='grab' (12-16 WORKING NOW): the 📋 sits on the closed card; map() passes its array here, so compare the word */
     var g=c.grade?'<span class="pill '+(c.grade==='A'?'good':'')+'">📈 '+esc(c.grade)+'</span>':'';
     var bd='<span class="pill '+(c.badge==='🟢'?'good':(c.badge==='🔴'?'hi':''))+'">'+esc(c.badge||'🟡')+' '+esc(c.version||'')+'</span>';
     var nd=c.net_delta_signed!=null?'<span class="pill">net Δ '+(c.net_delta_signed>0?'+':'')+esc(String(c.net_delta_signed))+(c.delta_short!=null?' · short Δ '+Math.abs(Number(c.delta_short)).toFixed(2):'')+'</span>':'';
@@ -849,7 +849,7 @@ function ideasPanel(d){
       (c.flags||[]).map(function(f){return '<span class="why" style="color:#f0883e">'+esc(f)+'</span>'}).join('')+
       '<div style="margin:3px 0">'+nm(c,contractLine(c)+(c.cost!=null?' <span class="muted">@ $'+Math.abs(c.cost)+'</span>':''))+'</div>'+
       glance(c)+caseFold(c,'the case — read · legs · shape · exits')+
-      cbtnLive(c,'the board')+'</details></div>';
+      (q==='grab'?'':cbtnLive(c,'the board'))+'</details>'+(q==='grab'?cbtnLive(c,'the board'):'')+'</div>';
   }
   function bSection(s){
     var rows=s.rows||[],v=rows.slice(0,4),m=rows.slice(4),nms=s.names||[],more=m.length+nms.length;
@@ -872,9 +872,37 @@ function ideasPanel(d){
     return h;
   }
   window.moonCard=bCard;
+  /* 🧭 WORKING NOW (⚖️ Jeremy Tue 12-15: "i would much rather see versions proven or unproven that are currently working show up on the
+     desk" · Wed 12-16 'Line, no ticket' · 'Show, marked'): the versions that paid on their last 20 paper trades, with today's ideas under
+     their own names. Shown only: the board below keeps its order, badges and cards. A pointer (`at`) draws the board's own card. */
+  function workBlock(B){
+    var W=B.working;if(!W)return '';
+    function pf(x){return x==null?'—':(x>=99?'nothing lost':'$'+Number(x).toFixed(2))}
+    function at(x){if(x.card)return x.card;var a=x.at||[],s=(B.sections||[]).filter(function(z){return z.key===a[0]})[0];
+      return s?(s.rows||[]).filter(function(r){return r.ticker===a[1]&&r.version===a[2]})[0]:null}
+    /* ⚖️ Jeremy Wed 12-16 "The desk is supposed to be where i can grab trades from" → 'Yes make those three changes': tickets first ·
+       the 📋 on the closed card · a paying version with nothing to take is one line at the foot, its reasons one tap away */
+    var grab=[],rest=[];
+    (W.rows||[]).forEach(function(w){var cs=(w.cards||[]).map(at).filter(Boolean);
+      (cs.some(function(c){return c.live!=='spent'&&c.ticket})?grab:rest).push({w:w,cs:cs})});
+    function vline(w){return '<div class="item" style="border:none;padding:6px 0 2px"><b>'+esc(w.strategy||'')+'</b> <span class="pill '+(w.carried?'':'good')+'">'+esc(w.version||'')+'</span><span class="why">'+
+      (w.carried?'<span style="color:#f0883e">one trade carries it</span> · ':'')+(w.won||0)+' of '+(w.n||0)+' won · makes '+pf(w.pf)+' for each $1 lost'+(w.carried?' · '+pf(w.pf_less_best)+' without its best trade':'')+(w.pf_realistic!=null?' · '+pf(w.pf_realistic)+' at real-world fills':'')+(w.held?' · no card: '+esc(w.held):'')+'</span></div>'}
+    function under(w){return (w.under||[]).length?'<div class="why" style="padding:1px 0 1px 10px">📐 under your 1:1, no ticket:</div>'+w.under.map(function(u){return '<div class="why" style="padding-left:10px"><b>'+esc(u.ticker)+'</b> '+esc(u.line||'')+'</div>'}).join(''):''}
+    var n=0;grab.forEach(function(g){n+=g.cs.filter(function(c){return c.live!=='spent'&&c.ticket}).length});
+    var h='<div class="item" style="border:none;padding:8px 0 0"><b>🧭 WORKING NOW · '+(n?n+' to grab':'nothing to grab right now')+'</b> <span class="why">today\'s ideas from versions paying on their last 20 paper trades (as of '+esc(String(W.date||'').slice(5))+') · what paid, not a promise</span></div>';
+    grab.forEach(function(g){
+      h+=vline(g.w)+g.cs.map(function(c,i){return bCard(c,i,'grab')}).join('')+under(g.w);
+      if((g.w.names||[]).length)h+='<div class="why" style="padding:1px 0 1px 10px">also: '+g.w.names.map(esc).join(' · ')+'</div>';
+    });
+    if(rest.length)h+='<div class="item" style="border:none;padding:6px 0 0"><details><summary style="cursor:pointer;list-style:none" class="why">also paying, nothing to take today: '+rest.map(function(g){return '<b>'+esc(g.w.strategy||'')+'</b> '+esc(g.w.version||'')}).join(' · ')+' <span class="pill">why ▾</span></summary>'+
+      rest.map(function(g){return vline(g.w)+(g.cs.length?g.cs.map(function(c,i){return bCard(c,i,'grab')}).join(''):'')+under(g.w)+(!g.cs.length&&!(g.w.under||[]).length&&!g.w.held?'<div class="why" style="padding-left:10px">no idea this pass</div>':'')}).join('')+'</details></div>';
+    if((W.idle||[]).length)h+='<div class="item" style="border:none;padding:4px 0 0"><span class="why">paying, but not trading lately: '+W.idle.map(function(i){return esc(i.version)+' (last opened '+esc(String(i.last_opened||'').slice(5))+')'}).join(' · ')+'</span></div>';
+    return h+'<div class="item" style="padding:8px 0 0"><b>🎯 THE FULL BOARD</b></div>';
+  }
   function boardBlock(B){
     var h='',quiet=[],G={'📈':'BULLISH','📉':'BEARISH','⚪':'NEUTRAL'};
     /* 🧭 THE MIX LINE (⚖️ Jeremy Tue 11-10: "the charts determine the weather … i dont want the macine leaning too far bearish or bullish"): the day's A/B charts beside this board's ideas — a line, never a gate */
+    h+=workBlock(B);
     if(B.mix)h+='<div class="item why" style="border:none;padding:6px 0 0">🧭 <b style="color:#c9d1d9">MIX</b> · '+esc(B.mix)+'</div>';
     /* 🖥️ 11-21 THE HUB: jump chips — one per section that holds ideas, with its count */
     var chips=(B.sections||[]).filter(function(s){return (s.rows||[]).length}).map(function(s){
