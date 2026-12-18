@@ -106,7 +106,7 @@ verdicts, hot tickers), then the notable rest; five lines, the week on a tap.</p
 <p><b>📆 Your calendar</b> — starts TOMORROW (🫵 TODAY owns today): the next two days by
 name, then your next dated thing. Only YOUR dates: sit-downs, asks, the season, macro, and
 earnings/expiries on names you actually hold. The machine's build days live in the vault.</p>
-<p><b>Folded reference:</b> 🖥️ the machine (buckets, mismatches, goal lights — the
+<p><b>Folded reference:</b> 🖥️ the machine (buckets, strategy warnings, goal lights — the
 strategy cards live in the vault Garage), 🏦 TS-SIM (the practice account at TradeStation —
 real orders, fake money: the head-count adds up to the account, scanner twins listed, agent
 mirrors on the Copy Desk, and this week's fill rate), 🏟️ the tournament
@@ -214,7 +214,7 @@ function topLine(d){
   }
   var mini=(d.schedule||{}).mini||[],red=mini.filter(function(j){return !j.ok}).length;
   var mm=(d.machine&&d.machine.alarm_n)||0;
-  if(mini.length)bits.push(red?'<span class="bad">🔴 '+red+' job'+(red>1?'s':'')+' down</span>':(mm?'<span class="warn">🟡 machine · '+mm+' mismatch'+(mm>1?'es':'')+'</span>':'<span class="ok">🟢 machine</span>'));
+  if(mini.length)bits.push(red?'<span class="bad">🔴 '+red+' job'+(red>1?'s':'')+' down</span>':(mm?'<span class="warn">🟡 machine · '+alarmWord((d.machine||{}).alarms,mm)+'</span>':'<span class="ok">🟢 machine</span>'));
   return bits.join(' · ');
 }
 /* 💼 YOUR POSITIONS (v7, ⚖️ Jeremy Sat 10-03: "positions but it needs to be
@@ -228,6 +228,13 @@ function topLine(d){
    heads-up or within 2% of its price · 😴 STEADY = one line. Live: a word the
    listener rang after the evening read overlays it (⚡ live, 09-30). */
 var ACTION_VERBS=['ROLL','BUY BACK','LET GO','HARVEST','CUT','SELL CALL'];
+/* 12-17 (⚖️ Jeremy 'Reword it'): the count read as a breakage ("2 mismatches") when it was two versions
+   losing in the practice account. Said in plain words; any other kind of flag is a "strategy warning". */
+function alarmWord(al,n){
+  al=al||[];
+  var sim=al.length&&al.every(function(a){return String(a.why||'').indexOf('sim record losing')>=0});
+  return sim?(n+' version'+(n>1?'s':'')+' losing in practice'):(n+' strategy warning'+(n>1?'s':''));
+}
 function positionsPanel(d){
   var p=d.positions;if(!p||!(p.rows||[]).length)return '';
   /* 🩹 10-10 (the MARA rider): a leg the listener has no word for today was rolled
@@ -1360,7 +1367,7 @@ function machinePanel(d){
   var lights=(d.goals||[]).map(function(g){return esc(g.light||'')+' '+esc(g.id)}).join(' · ');
   var body='';
   var alarms=m.alarms||[];
-  if(alarms.length)body+='<div class="item bad">⚠️ '+alarms.length+' mismatch'+(alarms.length>1?'es':'')+' — '+alarms.map(function(a){return esc(a.strategy)+': '+esc(a.why)}).join(' · ')+'<span class="why">verdict says one thing, the mode/plumbing another — Sunday\'s brief rings this until it clears</span></div>';
+  if(alarms.length)body+='<div class="item bad">⚠️ '+alarmWord(alarms,alarms.length)+' — '+alarms.map(function(a){return esc(a.strategy)+': '+esc(a.why)}).join(' · ')+'<span class="why">a record that needs your eye, not a fault in the machine — Sunday\'s brief names it until it clears</span></div>';
   ['working','developing','discovered','needs_work'].forEach(function(b){
     var rows=B[b]||[];
     body+='<div class="item"><b>'+names[b]+'</b> · '+(C[b]||0)+'<span class="why">'+(rows.length?rows.map(function(r){return esc(r.name)+(r.alarm?' ⚠️':'')}).join(' · '):'none')+'</span></div>';
